@@ -1,0 +1,42 @@
+{
+  "name": "@padosi/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run build && concurrently --kill-others --names compiler,api \"tsc -p tsconfig.json --watch --preserveWatchOutput\" \"node --watch-path=dist dist/main.js\"",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.scripts.json",
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "demo:seed": "tsx scripts/demo-seed.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.6.3",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/platform-node": "12.6.3",
+    "@nestjs/swagger": "12.1.3",
+    "@padosi/shared": "workspace:*",
+    "argon2": "0.45.2",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.2",
+    "cookie": "1.0.2",
+    "dotenv": "16.6.1",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie": "0.6.0",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.15.5",
+    "concurrently": "10.1.0",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

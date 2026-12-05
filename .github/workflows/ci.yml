@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, padosi-v2]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: padosi
+          POSTGRES_USER: padosi
+          POSTGRES_PASSWORD: padosi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U padosi -d padosi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://padosi:padosi@localhost:5432/padosi
+      DEMO_INVITE_CODE: padosi-ci-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: PADOSI_RUN_DB_TESTS=1 pnpm --filter @padosi/api exec node --import tsx --test src/reservations/concurrency.integration.test.ts
+      - run: pnpm build

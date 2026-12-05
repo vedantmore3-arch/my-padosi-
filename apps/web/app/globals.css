@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ink: #17231e;
+  --muted: #64736a;
+  --paper: #f7f7f0;
+  --green: #245c43;
+  --lime: #d3ef9b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(211, 239, 155, 0.4), transparent 28rem),
+    var(--paper);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.shell {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.card {
+  border: 1px solid #e1e7dc;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 12px 36px rgba(32, 54, 41, 0.06);
+}
+
+.field {
+  width: 100%;
+  border: 1px solid #d5ded5;
+  border-radius: 12px;
+  background: #fff;
+  padding: 11px 13px;
+  color: var(--ink);
+  outline: none;
+}
+
+.field:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(36, 92, 67, 0.12);
+}
+
+.primary {
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  padding: 11px 16px;
+  font-weight: 700;
+}
+
+.primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.secondary {
+  border: 1px solid #cad7cc;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green);
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,29 @@
+{
+  "name": "padosi",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "argon2",
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm --filter @padosi/shared build && pnpm --parallel --filter @padosi/api --filter @padosi/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm --filter @padosi/shared build && eslint .",
+    "typecheck": "pnpm --filter @padosi/shared build && pnpm -r typecheck",
+    "test": "pnpm --filter @padosi/shared build && pnpm -r test",
+    "db:migrate": "pnpm --filter @padosi/api db:migrate",
+    "demo:seed": "pnpm --filter @padosi/api demo:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "typescript-eslint": "8.74.0"
+  }
+}
