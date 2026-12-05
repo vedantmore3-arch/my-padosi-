@@ -1,0 +1,92 @@
+-- WARNING: This development setup script drops and recreates all project tables.
+-- Running it against an existing database permanently deletes its current data.
+CREATE DATABASE IF NOT EXISTS mypadosi
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE mypadosi;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS requests;
+DROP TABLE IF EXISTS listings;
+DROP TABLE IF EXISTS users;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(20) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    society_or_area VARCHAR(150) NOT NULL,
+    pin_code VARCHAR(10) NOT NULL,
+    trust_score INT DEFAULT 100,
+    role ENUM('USER', 'ADMIN') DEFAULT 'USER',
+    status ENUM('ACTIVE', 'SUSPENDED', 'BLACKLISTED') DEFAULT 'ACTIVE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE listings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    owner_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    category VARCHAR(50) NOT NULL,
+    listing_type ENUM('BORROW', 'RENT', 'SELL', 'GIVEAWAY') NOT NULL,
+    price DECIMAL(10, 2) DEFAULT 0.00,
+    security_deposit DECIMAL(10, 2) DEFAULT 0.00,
+    society_or_area VARCHAR(150) NOT NULL,
+    status ENUM('AVAILABLE', 'OCCUPIED', 'INACTIVE') DEFAULT 'AVAILABLE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    requester_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    category VARCHAR(50) NOT NULL,
+    budget DECIMAL(10, 2) DEFAULT 0.00,
+    is_urgent BOOLEAN DEFAULT FALSE,
+    society_or_area VARCHAR(150) NOT NULL,
+    status ENUM('OPEN', 'FULFILLED', 'CANCELLED') DEFAULT 'OPEN',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    listing_id INT NOT NULL,
+    borrower_id INT NOT NULL,
+    owner_id INT NOT NULL,
+    agreed_price DECIMAL(10, 2) DEFAULT 0.00,
+    agreed_deposit DECIMAL(10, 2) DEFAULT 0.00,
+    start_date DATE NOT NULL,
+    expected_return_date DATE,
+    actual_return_date DATE,
+    handshake_otp VARCHAR(6),
+    status ENUM('PENDING', 'ACCEPTED', 'ACTIVE', 'COMPLETED', 'DISPUTED', 'CANCELLED') DEFAULT 'PENDING',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+    FOREIGN KEY (borrower_id) REFERENCES users(id),
+    FOREIGN KEY (owner_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+INSERT INTO users (id, full_name, email, phone, password_hash, society_or_area, pin_code, trust_score, role, status) VALUES
+(1, 'Rajesh Sharma (Admin)', 'admin@mypadosi.in', '9876543210', 'a1b2c3d4e5f67890:6fcf2c472dbf4cf3fb36657e173743e5a2345489da639f38263f5f4a2234ad1a', 'Green Glen Layout', '560103', 100, 'ADMIN', 'ACTIVE'),
+(2, 'Priya Patel', 'priya@gmail.com', '9876543211', '1234567890abcdef:09b254adfcd604e01e4ca01ebc82cf2c4f6319dabf1487f4d0e592ce62e53696', 'Green Glen Layout', '560103', 100, 'USER', 'ACTIVE'),
+(3, 'Amit Verma', 'amit@gmail.com', '9876543212', '1234567890abcdef:09b254adfcd604e01e4ca01ebc82cf2c4f6319dabf1487f4d0e592ce62e53696', 'Green Glen Layout', '560103', 95, 'USER', 'ACTIVE');
+
+INSERT INTO listings (id, owner_id, title, description, category, listing_type, price, security_deposit, society_or_area, status) VALUES
+(1, 2, 'Bosch Impact Drill Machine', 'Heavy duty drill with 10 wall bits', 'Tools', 'RENT', 50.00, 500.00, 'Green Glen Layout', 'AVAILABLE'),
+(2, 3, 'Hero Sprint 21 Speed Bicycle', 'Adult geared bicycle in good condition', 'Bicycles', 'RENT', 80.00, 1000.00, 'Green Glen Layout', 'AVAILABLE'),
+(3, 2, 'Philips Steam Iron Box', '1000W iron box for quick clothes ironing', 'Appliances', 'BORROW', 0.00, 200.00, 'Green Glen Layout', 'AVAILABLE');
+
+INSERT INTO requests (id, requester_id, title, description, category, budget, is_urgent, society_or_area, status) VALUES
+(1, 3, 'Need 6-step ladder for 2 hours', 'Ceiling fan cleaning work', 'Tools', 50.00, FALSE, 'Green Glen Layout', 'OPEN'),
+(2, 2, 'Urgent: Infant thermometer', 'Baby has fever tonight', 'Emergency', 0.00, TRUE, 'Green Glen Layout', 'OPEN');
+
+INSERT INTO transactions (id, listing_id, borrower_id, owner_id, agreed_price, agreed_deposit, start_date, expected_return_date, handshake_otp, status) VALUES
+(1, 1, 3, 2, 50.00, 500.00, CURDATE(), CURDATE() + INTERVAL 1 DAY, '4821', 'ACTIVE');
